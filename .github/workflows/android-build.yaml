@@ -1,0 +1,53 @@
+name: Android Build & Release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - develop
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  build:
+    name: Build Android App
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout your repository
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2: Setup Java (JDK 17 is recommended for Gradle 8+)
+      - name: Setup Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+        env:
+          JAVA_TOOL_OPTIONS: "--enable-native-access=ALL-UNNAMED"
+
+      # Step 3: Setup Android SDK
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      # Step 4: Grant permissions and clean build
+      - name: Prepare environment
+        run: |
+          chmod +x ./gradlew
+          ./gradlew clean
+
+      # Step 5: Build release APK
+      - name: Build Release APK
+        run: ./gradlew assembleRelease
+
+      # Step 6: Upload release artifacts
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: app/build/outputs/apk/release/*.apk
+
